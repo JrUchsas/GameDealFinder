@@ -1,0 +1,21 @@
+.git
+.github
+.gitignore
+.env
+.env.*
+!.env.example
+node_modules
+vendor
+public/build
+public/hot
+storage/*.key
+storage/logs/*.log
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+tests
+.phpunit.result.cache
+.phpunit.cache
+docker-compose*.yml
+README.md
+project details.md

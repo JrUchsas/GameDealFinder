@@ -111,7 +111,7 @@ class GameController extends Controller
     public function getRawgDetails($title)
     {
         try {
-            $apiKey = env('RAWG_API_KEY');
+            $apiKey = config('services.rawg.key');
             if (!$apiKey || $apiKey === 'your_rawg_api_key') {
                 return response()->json(['error' => 'RAWG API configuration missing'], 500);
             }

@@ -10,7 +10,7 @@ Game Deal Finder is a modern full-stack web application built with **PHP Laravel
 - **Frontend Framework:** Inertia.js + React 18
 - **Styling:** Tailwind CSS (Modern dark mode theme)
 - **Authentication:** Laravel Breeze (Session-based auth)
-- **Database:** SQLite (Default, self-contained local storage) / MongoDB support
+- **Database:** MongoDB (`mongodb/laravel-mongodb`, e.g., MongoDB Atlas)
 - **Data Visualization:** Recharts (Price snapshot & store market comparison)
 - **Localization:** `react-i18next` (English & Spanish multi-language support)
 - **Build Tool:** Vite
@@ -60,9 +60,10 @@ Game Deal Finder is a modern full-stack web application built with **PHP Laravel
 ### Prerequisites
 
 Ensure you have the following installed on your system:
-- **PHP** >= 8.2
+- **PHP** >= 8.2 (with the `mongodb` extension enabled)
 - **Composer** >= 2.0
 - **Node.js** >= 18.0 & **npm**
+- **MongoDB** (local instance or a [MongoDB Atlas](https://www.mongodb.com/atlas) cluster)
 
 ---
 
@@ -70,8 +71,8 @@ Ensure you have the following installed on your system:
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/your-username/game-deal-finder.git
-   cd "game-deal-finder"
+   git clone https://github.com/JrUchsas/GameDealFinder.git
+   cd GameDealFinder
    ```
 
 2. **Install PHP dependencies:**
@@ -89,8 +90,11 @@ Ensure you have the following installed on your system:
    ```bash
    cp .env.example .env
    ```
-   Ensure `.env` contains your RAWG API Key:
+   Update `.env` with your MongoDB connection and RAWG API Key:
    ```env
+   DB_CONNECTION=mongodb
+   DB_URI=mongodb://localhost:27017
+   DB_DATABASE=GameDealFinder
    RAWG_API_KEY=your_rawg_api_key_here
    ```
 
@@ -99,9 +103,9 @@ Ensure you have the following installed on your system:
    php artisan key:generate
    ```
 
-6. **Run Database Migrations:**
+6. **Build Frontend Assets (optional for dev, required for production):**
    ```bash
-   php artisan migrate
+   npm run build
    ```
 
 ---
@@ -120,6 +124,27 @@ Then visit **http://127.0.0.1:8000** in your browser.
 
 ---
 
+## ☁️ Deploying to Render (Docker + MongoDB Atlas)
+
+This repository includes a production `Dockerfile`, `docker/entrypoint.sh`, and `render.yaml` Blueprint configured for Render.
+
+### 1. Set Up MongoDB Atlas
+1. Create or open your cluster in [MongoDB Atlas](https://cloud.mongodb.com/).
+2. Under **Security → Network Access**, allow `0.0.0.0/0` so Render's dynamic outbound IPs can connect.
+3. Copy your `mongodb+srv://...` connection string.
+
+### 2. Deploy via Render Blueprint
+1. Push your repository to GitHub and open [dashboard.render.com](https://dashboard.render.com/).
+2. Click **New + → Blueprint** and select this repository (`render.yaml` configures Docker runtime, `/up` health check, `cookie` sessions, and `stderr` logging).
+3. Provide the required environment variables when prompted:
+   - `APP_KEY`: Output of `php artisan key:generate --show` (`base64:...`)
+   - `APP_URL`: Your Render URL (e.g. `https://game-deal-finder.onrender.com`)
+   - `DB_URI`: Your MongoDB Atlas `mongodb+srv://...` connection string
+   - `RAWG_API_KEY`: Your RAWG API key from [rawg.io/apidocs](https://rawg.io/apidocs)
+4. Click **Apply** to build and launch the service.
+
+---
+
 ## 📁 Project Structure
 
 ```
@@ -127,10 +152,14 @@ Then visit **http://127.0.0.1:8000** in your browser.
 │   ├── Http/Controllers/
 │   │   ├── GameController.php       # CheapShark, GamerPower, RAWG, CrackWatcher proxies & page renders
 │   │   ├── WishlistController.php   # Wishlist & preferences management
+│   │   ├── CommentController.php    # Game comments & ratings
 │   │   └── ProfileController.php    # User account settings
 │   └── Models/
-│       ├── User.php                 # User model with preferences
-│       └── SavedGame.php            # Wishlisted games model
+│       ├── User.php                 # MongoDB User model with preferences
+│       ├── SavedGame.php            # MongoDB Wishlisted games model
+│       └── Comment.php              # MongoDB Game reviews model
+├── docker/
+│   └── entrypoint.sh                # Render/Apache container startup script
 ├── resources/js/
 │   ├── Components/
 │   │   ├── Navbar.jsx               # Header with navigation & language switcher
@@ -148,8 +177,8 @@ Then visit **http://127.0.0.1:8000** in your browser.
 │   └── app.jsx                      # Inertia application bootstrap
 ├── routes/
 │   └── web.php                      # Application routes & API proxy endpoints
-└── database/
-    └── migrations/                  # SQLite schema definitions
+├── Dockerfile                       # Multi-stage Vite + PHP 8.3/MongoDB image
+└── render.yaml                      # Render Blueprint deployment config
 ```
 
 ---
@@ -161,6 +190,9 @@ Then visit **http://127.0.0.1:8000** in your browser.
 | `GET` | `/` | Home page | No |
 | `GET` | `/freebies` | Freebies page | No |
 | `GET` | `/profile` | User Wishlist & Settings page | Yes |
+| `GET` | `/up` | Health check endpoint | No |
+| `GET` | `/api/comments/{gameTitle}` | Fetch game reviews & rating | No |
+| `POST` | `/api/comments` | Submit a game review | Yes |
 | `GET` | `/api/stores` | Fetch digital storefront details | No |
 | `GET` | `/api/deals` | Fetch game deals with filters | No |
 | `GET` | `/api/games/search` | Search games by title | No |
