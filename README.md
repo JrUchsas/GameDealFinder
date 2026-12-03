@@ -2,6 +2,8 @@
 
 Game Deal Finder is a modern full-stack web application built with **PHP Laravel 12**, **Inertia.js**, **React**, and **Tailwind CSS**. It helps gamers discover the best video game deals across digital storefronts, track active game giveaways, visualize historical price trends, check PC hardware requirements, and manage a personal wishlist with real-time crack status tracking.
 
+🌐 **Live Website:** [https://gamedealfinder-ij96.onrender.com/](https://gamedealfinder-ij96.onrender.com/)
+
 ---
 
 ## 🛠️ Technical Stack
@@ -138,7 +140,7 @@ This repository includes a production `Dockerfile`, `docker/entrypoint.sh`, and 
 2. Click **New + → Blueprint** and select this repository (`render.yaml` configures Docker runtime, `/up` health check, `cookie` sessions, and `stderr` logging).
 3. Provide the required environment variables when prompted:
    - `APP_KEY`: Output of `php artisan key:generate --show` (`base64:...`)
-   - `APP_URL`: Your Render URL (e.g. `https://game-deal-finder.onrender.com`)
+   - `APP_URL`: Your Render URL (e.g. `https://gamedealfinder-ij96.onrender.com`)
    - `DB_URI`: Your MongoDB Atlas `mongodb+srv://...` connection string
    - `RAWG_API_KEY`: Your RAWG API key from [rawg.io/apidocs](https://rawg.io/apidocs)
 4. Click **Apply** to build and launch the service.
