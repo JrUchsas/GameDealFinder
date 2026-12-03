@@ -13,35 +13,36 @@ export default function VerifyEmail({ status }) {
 
     return (
         <GuestLayout>
-            <Head title="Email Verification" />
+            <Head title="Email verification" />
 
-            <div className="mb-4 text-sm text-gray-600 dark:text-gray-400">
-                Thanks for signing up! Before getting started, could you verify
-                your email address by clicking on the link we just emailed to
-                you? If you didn't receive the email, we will gladly send you
-                another.
+            <div className="mb-4">
+                <h1 className="text-[20px] font-medium tracking-[-0.015em] text-[#eef0f5]">
+                    Verify your email
+                </h1>
+                <p className="mt-1.5 text-[13px] leading-[1.55] text-[#a3a9b8]">
+                    Click the verification link sent to your email address. If you did not receive it, request another link below.
+                </p>
             </div>
 
             {status === 'verification-link-sent' && (
-                <div className="mb-4 text-sm font-medium text-green-600 dark:text-green-400">
-                    A new verification link has been sent to the email address
-                    you provided during registration.
+                <div className="mb-4 rounded-lg border border-[#4cc38a]/30 bg-[#4cc38a]/10 px-3 py-2 text-[13px] text-[#4cc38a]">
+                    A new verification link has been sent to your email address.
                 </div>
             )}
 
             <form onSubmit={submit}>
-                <div className="mt-4 flex items-center justify-between">
+                <div className="pt-4 flex items-center justify-between gap-4 border-t border-[#eef0f5]/[0.08]">
                     <PrimaryButton disabled={processing}>
-                        Resend Verification Email
+                        Resend verification email
                     </PrimaryButton>
 
                     <Link
                         href={route('logout')}
                         method="post"
                         as="button"
-                        className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:text-gray-400 dark:hover:text-gray-100 dark:focus:ring-offset-gray-800"
+                        className="text-[13px] text-[#a3a9b8] hover:text-[#eef0f5] transition-colors duration-150"
                     >
-                        Log Out
+                        Log out
                     </Link>
                 </div>
             </form>

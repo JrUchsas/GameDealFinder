@@ -10,8 +10,8 @@ export default function SecondaryButton({
             {...props}
             type={type}
             className={
-                `inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gray-700 shadow-sm transition duration-150 ease-in-out hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-25 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:ring-offset-gray-800 ${
-                    disabled && 'opacity-25'
+                `inline-flex h-10 items-center justify-center rounded-lg border border-[#eef0f5]/[0.1] bg-[#1a1e28] px-4 text-[14px] font-medium text-[#eef0f5] transition-colors duration-150 hover:bg-[#232836] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3b82f6] active:scale-[0.98] ${
+                    disabled && 'opacity-40 cursor-not-allowed'
                 } ` + className
             }
             disabled={disabled}

@@ -30,28 +30,32 @@ Game Deal Finder is a modern full-stack web application built with **PHP Laravel
 
 ## ✨ Key Features
 
-### 1. Advanced Discovery & Filtering
+### 1. Welcome Landing & Guest or Account Entry
+- Dedicated landing page (`/`) explaining storefront comparison, giveaways, specs, and wishlist tracking.
+- Enter directly as a **guest** (`/deals`, `/freebies`) with no account required, or **sign in / register** to sync wishlisted games, preferences, and reviews.
+
+### 2. Advanced Discovery & Filtering
 - Search games by title or discover trending deals.
 - Filter deals by **Max Price**, **Min. Metacritic Score**, and **On Sale Only**.
 - Multiple sorting options: *Deal Rating, Title, Savings, Price, Metacritic, and Reviews*.
 
-### 2. "Freebie" Central
+### 3. "Freebie" Central
 - Real-time tracker for live giveaways across Epic Games, Steam, GOG, Indiegala, and more.
 - Direct links to claim free games before promotions expire.
 
-### 3. Price Analytics & Visualization
+### 4. Price Analytics & Visualization
 - **Recharts Integration:** Interactive price comparison chart comparing current store deals against historical all-time low prices.
 - Visual savings percentages and best-recorded price badges.
 
-### 4. User Personalization & Localization
+### 5. User Personalization & Localization
 - **Multi-Language Support:** Instant switching between **English (EN)** and **Spanish (ES)**.
 - **User Preferences:** Save language and currency preferences to your user profile.
 
-### 5. "Can I Run It?" System Requirements
+### 6. "Can I Run It?" System Requirements
 - Hardware requirements (Minimum & Recommended specs) fetched from RAWG.
 - Direct quick-link to hardware verification.
 
-### 6. My Wishlist (Saved Games) & Crack Tracker
+### 7. My Wishlist (Saved Games) & Crack Tracker
 - Authenticated users can save games to their personal wishlist.
 - Automated crack status tracking for saved titles (*Cracked*, *Uncracked*, *Unreleased*).
 
@@ -164,7 +168,8 @@ This repository includes a production `Dockerfile`, `docker/entrypoint.sh`, and 
 │   └── entrypoint.sh                # Render/Apache container startup script
 ├── resources/js/
 │   ├── Components/
-│   │   ├── Navbar.jsx               # Header with navigation & language switcher
+│   │   ├── Navbar.jsx               # Shared top navigation bar
+│   │   ├── Footer.jsx               # Shared footer
 │   │   ├── DealDetails.jsx          # Detailed game view & store comparison
 │   │   ├── PriceHistory.jsx         # Recharts price snapshot visualization
 │   │   ├── SystemRequirements.jsx   # PC spec details
@@ -172,9 +177,10 @@ This repository includes a production `Dockerfile`, `docker/entrypoint.sh`, and 
 │   │   ├── GameList.jsx             # Deals grid layout
 │   │   └── SearchBar.jsx            # Game search bar
 │   ├── Pages/
-│   │   ├── Home.jsx                 # Main deals & discovery page
-│   │   ├── Freebies.jsx             # Live giveaways page
-│   │   └── Profile.jsx              # Wishlist & user settings dashboard
+│   │   ├── Welcome.jsx              # Product landing page (guest & account entry)
+│   │   ├── Home.jsx                 # Main deals & discovery page (/deals)
+│   │   ├── Freebies.jsx             # Live giveaways page (/freebies)
+│   │   └── Profile.jsx              # Wishlist & user settings dashboard (/profile)
 │   ├── i18n.js                      # English / Spanish translation setup
 │   └── app.jsx                      # Inertia application bootstrap
 ├── routes/
@@ -189,7 +195,8 @@ This repository includes a production `Dockerfile`, `docker/entrypoint.sh`, and 
 
 | Method | Endpoint | Description | Auth Required |
 |--------|----------|-------------|---------------|
-| `GET` | `/` | Home page | No |
+| `GET` | `/` | Welcome landing page (guest & account entry) | No |
+| `GET` | `/deals` | Deals search & store comparison page | No |
 | `GET` | `/freebies` | Freebies page | No |
 | `GET` | `/profile` | User Wishlist & Settings page | Yes |
 | `GET` | `/up` | Health check endpoint | No |

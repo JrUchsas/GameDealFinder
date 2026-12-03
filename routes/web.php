@@ -8,7 +8,11 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 // Page Routes
-Route::get('/', [GameController::class, 'index'])->name('home');
+Route::get('/', function () {
+    return Inertia::render('Welcome');
+})->name('welcome');
+
+Route::get('/deals', [GameController::class, 'index'])->name('home');
 Route::get('/freebies', [GameController::class, 'freebies'])->name('freebies');
 
 Route::middleware('auth')->group(function () {

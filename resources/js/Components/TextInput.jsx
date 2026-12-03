@@ -21,7 +21,7 @@ export default forwardRef(function TextInput(
             {...props}
             type={type}
             className={
-                'rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:focus:border-indigo-600 dark:focus:ring-indigo-600 ' +
+                'h-10 rounded-lg border border-[#eef0f5]/[0.1] bg-[#07080d] px-3 text-[14px] text-[#eef0f5] placeholder-[#7a8296] focus:border-[#3b82f6] focus:outline-none focus:ring-1 focus:ring-[#3b82f6] ' +
                 className
             }
             ref={localRef}

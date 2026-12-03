@@ -27,12 +27,12 @@ export default function UpdateProfileInformation({
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-gray-900 dark:text-gray-100">
-                    Profile Information
+                <h2 className="text-[18px] font-medium text-[#eef0f5]">
+                    Profile information
                 </h2>
 
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                    Update your account's profile information and email address.
+                <p className="mt-1 text-[14px] text-[#a3a9b8]">
+                    Update your account name and email address.
                 </p>
             </header>
 
@@ -102,8 +102,8 @@ export default function UpdateProfileInformation({
                         leave="transition ease-in-out"
                         leaveTo="opacity-0"
                     >
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
-                            Saved.
+                        <p className="text-[13px] text-[#4cc38a]">
+                            Saved
                         </p>
                     </Transition>
                 </div>

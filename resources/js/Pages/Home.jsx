@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import Navbar from '../Components/Navbar';
+import Footer from '../Components/Footer';
 import SearchBar from '../Components/SearchBar';
 import GameList from '../Components/GameList';
 import DealDetails from '../Components/DealDetails';
@@ -8,284 +9,307 @@ import FilterSidebar from '../Components/FilterSidebar';
 import { Head } from '@inertiajs/react';
 
 function Home() {
-  const [games, setGames] = useState([]);
-  const [selectedGame, setSelectedGame] = useState(null);
-  const [activeNumericID, setActiveNumericID] = useState(null);
-  const [stores, setStores] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [hasSearched, setHasSearched] = useState(false);
-  const [resultsTitle, setResultsTitle] = useState('Trending Deals');
-  
-  // Hero Carousel State
-  const [heroIndex, setHeroIndex] = useState(0);
+    const [games, setGames] = useState([]);
+    const [selectedGame, setSelectedGame] = useState(null);
+    const [activeNumericID, setActiveNumericID] = useState(null);
+    const [stores, setStores] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
+    const [hasSearched, setHasSearched] = useState(false);
+    const [resultsTitle, setResultsTitle] = useState('Trending deals');
 
-  const [filters, setFilters] = useState({
-    sortBy: 'Deal Rating',
-    upperPrice: 50,
-    metacritic: 0,
-    onSale: false,
-    title: ''
-  });
+    // Featured Deals Carousel State
+    const [heroIndex, setHeroIndex] = useState(0);
 
-  useEffect(() => {
-    handleApplyFilters();
-    fetchStores();
-  }, []);
+    const [filters, setFilters] = useState({
+        sortBy: 'Deal Rating',
+        upperPrice: 50,
+        metacritic: 0,
+        onSale: false,
+        title: '',
+    });
 
-  const fetchStores = async () => {
-    try {
-      const response = await axios.get('/api/stores');
-      setStores(response.data);
-    } catch (err) {
-      console.error('Error fetching stores:', err);
-    }
-  };
+    useEffect(() => {
+        handleApplyFilters();
+        fetchStores();
+    }, []);
 
-  const handleApplyFilters = async () => {
-    setLoading(true);
-    setError(null);
-    setSelectedGame(null);
-    setHasSearched(true);
-    setResultsTitle('Filtered Deals');
-    
-    try {
-      const params = {
-        sortBy: filters.sortBy,
-        upperPrice: filters.upperPrice,
-        metacritic: filters.metacritic,
-        onSale: filters.onSale ? 1 : 0,
-      };
+    const fetchStores = async () => {
+        try {
+            const response = await axios.get('/api/stores');
+            setStores(response.data);
+        } catch (err) {
+            console.error('Error fetching stores:', err);
+        }
+    };
 
-      if (filters.title) {
-        params.title = filters.title;
-      }
+    const handleApplyFilters = async () => {
+        setLoading(true);
+        setError(null);
+        setSelectedGame(null);
+        setHasSearched(true);
+        setResultsTitle('Filtered deals');
 
-      const response = await axios.get('/api/deals', { params });
-      setGames(response.data);
-    } catch (err) {
-      setError('Failed to fetch deals. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
+        try {
+            const params = {
+                sortBy: filters.sortBy,
+                upperPrice: filters.upperPrice,
+                metacritic: filters.metacritic,
+                onSale: filters.onSale ? 1 : 0,
+            };
 
-  const handleSearch = async (title) => {
-    setLoading(true);
-    setError(null);
-    setSelectedGame(null);
-    setHasSearched(true);
-    setResultsTitle(`Results for "${title}"`);
-    setFilters(prev => ({ ...prev, title })); 
+            if (filters.title) {
+                params.title = filters.title;
+            }
 
-    try {
-      const response = await axios.get(`/api/games/search?title=${encodeURIComponent(title)}`);
-      setGames(response.data);
-    } catch (err) {
-      setError('Failed to search games. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
+            const response = await axios.get('/api/deals', { params });
+            setGames(response.data);
+        } catch (err) {
+            setError('Failed to fetch deals. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
 
-  const handleSelectGame = async (gameID) => {
-    setLoading(true);
-    setError(null);
-    setActiveNumericID(gameID);
-    try {
-      const response = await axios.get(`/api/games/${gameID}`);
-      setSelectedGame(response.data);
-    } catch (err) {
-      setError('Failed to fetch game details.');
-      setActiveNumericID(null);
-    } finally {
-      setLoading(false);
-    }
-  };
+    const handleSearch = async (title) => {
+        setLoading(true);
+        setError(null);
+        setSelectedGame(null);
+        setHasSearched(true);
+        setResultsTitle(`Results for "${title}"`);
+        setFilters((prev) => ({ ...prev, title }));
 
-  // Top 5 Deals for Steal of the Day Carousel
-  const topDeals = games && games.length > 0
-    ? [...games].sort((a, b) => (parseFloat(b.savings) || 0) - (parseFloat(a.savings) || 0)).slice(0, 5)
-    : [];
+        try {
+            const response = await axios.get(`/api/games/search?title=${encodeURIComponent(title)}`);
+            setGames(response.data);
+        } catch (err) {
+            setError('Failed to search games. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
 
-  const activeDeal = topDeals[heroIndex] || topDeals[0];
+    const handleSelectGame = async (gameID) => {
+        setLoading(true);
+        setError(null);
+        setActiveNumericID(gameID);
+        try {
+            const response = await axios.get(`/api/games/${gameID}`);
+            setSelectedGame(response.data);
+        } catch (err) {
+            setError('Failed to fetch game details.');
+            setActiveNumericID(null);
+        } finally {
+            setLoading(false);
+        }
+    };
 
-  const handlePrevHero = () => {
-    setHeroIndex(prev => (prev === 0 ? topDeals.length - 1 : prev - 1));
-  };
+    const topDeals =
+        games && games.length > 0
+            ? [...games]
+                  .sort((a, b) => (parseFloat(b.savings) || 0) - (parseFloat(a.savings) || 0))
+                  .slice(0, 5)
+            : [];
 
-  const handleNextHero = () => {
-    setHeroIndex(prev => (prev === topDeals.length - 1 ? 0 : prev + 1));
-  };
+    const activeDeal = topDeals[heroIndex] || topDeals[0];
 
-  return (
-    <div className="min-h-screen bg-gray-900 text-gray-100 font-sans flex flex-col">
-      <Head title="Home - Find Game Deals" />
-      <Navbar />
-      
-      <main className="flex-grow container mx-auto px-4 py-8">
-        <div className="flex flex-col items-center mb-8">
-          <h1 className="text-4xl font-extrabold text-blue-500 mb-2">Game Deal Finder</h1>
-          <p className="text-gray-400 mb-6 font-medium">Find the best prices across all digital stores</p>
-          <SearchBar onSearch={handleSearch} />
+    const handlePrevHero = () => {
+        setHeroIndex((prev) => (prev === 0 ? topDeals.length - 1 : prev - 1));
+    };
+
+    const handleNextHero = () => {
+        setHeroIndex((prev) => (prev === topDeals.length - 1 ? 0 : prev + 1));
+    };
+
+    return (
+        <div className="min-h-screen bg-[#0b0d14] text-[#eef0f5] font-sans antialiased flex flex-col">
+            <Head title="Deals" />
+            <Navbar />
+
+            <main className="flex-grow mx-auto w-full max-w-7xl px-6 py-8">
+                {/* Quiet Page Header + Search */}
+                <div className="mb-8 flex flex-col gap-6 border-b border-[#eef0f5]/[0.08] pb-8 md:flex-row md:items-end md:justify-between">
+                    <div>
+                        <h1 className="text-[28px] sm:text-[32px] font-medium leading-[1.15] tracking-[-0.02em] text-[#eef0f5]">
+                            Game deals
+                        </h1>
+                        <p className="mt-1.5 text-[14px] text-[#a3a9b8]">
+                            Compare live prices across Steam, GOG, Epic Games, and partner storefronts
+                        </p>
+                    </div>
+                    <SearchBar onSearch={handleSearch} />
+                </div>
+
+                {/* Featured Discount Banner */}
+                {topDeals.length > 0 && !selectedGame && activeDeal && (
+                    <div className="mb-8 rounded-2xl border border-[#eef0f5]/[0.08] bg-[#11141c] p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div className="flex-1 min-w-0 w-full">
+                            <div className="flex flex-wrap items-center gap-3 mb-3 text-[12px]">
+                                <span className="font-mono tabular-nums text-[#4cc38a] bg-[#4cc38a]/10 border border-[#4cc38a]/25 px-2.5 py-0.5 rounded">
+                                    -{Math.round(parseFloat(activeDeal.savings || 0))}% discount
+                                </span>
+                                <span className="font-mono tabular-nums text-[#7a8296]">
+                                    Deal {heroIndex + 1} of {topDeals.length}
+                                </span>
+                            </div>
+
+                            <h2 className="text-[24px] sm:text-[28px] font-medium leading-[1.2] tracking-[-0.015em] text-[#eef0f5] mb-2 truncate">
+                                {activeDeal.title || activeDeal.external}
+                            </h2>
+                            <p className="text-[14px] text-[#a3a9b8] mb-5">
+                                Top percentage discount from the current result set across verified stores.
+                            </p>
+
+                            <div className="flex flex-wrap items-center gap-4">
+                                <div className="flex items-baseline gap-2.5 font-mono tabular-nums">
+                                    <span className="text-[24px] font-medium text-[#eef0f5]">
+                                        ${parseFloat(activeDeal.salePrice || activeDeal.cheapest || 0).toFixed(2)}
+                                    </span>
+                                    {activeDeal.normalPrice && (
+                                        <span className="text-[14px] text-[#7a8296] line-through">
+                                            ${parseFloat(activeDeal.normalPrice).toFixed(2)}
+                                        </span>
+                                    )}
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => handleSelectGame(activeDeal.gameID)}
+                                    className="inline-flex h-10 items-center rounded-lg bg-[#eef0f5] px-4 text-[14px] font-medium text-[#0b0d14] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] hover:bg-white transition-colors duration-150 active:scale-[0.98]"
+                                >
+                                    View deal comparison
+                                </button>
+
+                                <div className="ml-auto flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={handlePrevHero}
+                                        aria-label="Previous deal"
+                                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#eef0f5]/[0.1] bg-[#1a1e28] text-[#a3a9b8] hover:text-[#eef0f5] hover:bg-[#232836] transition-colors duration-150"
+                                    >
+                                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                                            <path d="m15 19-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
+                                        </svg>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={handleNextHero}
+                                        aria-label="Next deal"
+                                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#eef0f5]/[0.1] bg-[#1a1e28] text-[#a3a9b8] hover:text-[#eef0f5] hover:bg-[#232836] transition-colors duration-150"
+                                    >
+                                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                                            <path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 mt-5">
+                                {topDeals.map((_, i) => (
+                                    <button
+                                        type="button"
+                                        key={i}
+                                        onClick={() => setHeroIndex(i)}
+                                        className={`h-1.5 rounded-full transition-colors duration-150 ${
+                                            i === heroIndex ? 'w-6 bg-[#3b82f6]' : 'w-1.5 bg-[#1a1e28] hover:bg-[#7a8296]'
+                                        }`}
+                                        aria-label={`Go to deal ${i + 1}`}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="w-full md:w-56 shrink-0 aspect-[16/9] md:aspect-[4/3] overflow-hidden rounded-xl border border-[#eef0f5]/[0.08] bg-[#07080d]">
+                            <img
+                                src={activeDeal.thumb}
+                                alt={activeDeal.title || activeDeal.external}
+                                className="w-full h-full object-cover"
+                            />
+                        </div>
+                    </div>
+                )}
+
+                <div className="flex flex-col lg:flex-row gap-8">
+                    <div className="w-full lg:w-72 shrink-0">
+                        <FilterSidebar
+                            filters={filters}
+                            setFilters={setFilters}
+                            onApply={handleApplyFilters}
+                        />
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                        <div className="mb-6 flex items-center justify-between gap-4">
+                            <h2 className="text-[20px] font-medium text-[#eef0f5]">
+                                {selectedGame ? 'Deal comparison' : resultsTitle}
+                            </h2>
+                            {!loading && !selectedGame && games.length > 0 && (
+                                <span className="font-mono tabular-nums text-[12px] text-[#7a8296]">
+                                    {games.length} results
+                                </span>
+                            )}
+                        </div>
+
+                        {loading && (
+                            <div className="flex flex-col items-center justify-center py-20 rounded-2xl border border-[#eef0f5]/[0.08] bg-[#11141c]">
+                                <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#1a1e28] border-t-[#3b82f6] mb-4" />
+                                <p className="text-[14px] text-[#a3a9b8]">Loading storefront deals</p>
+                            </div>
+                        )}
+
+                        {error && (
+                            <div className="rounded-lg border border-[#e5484d]/30 bg-[#e5484d]/10 px-4 py-3 text-[14px] text-[#fca5a5] mb-6">
+                                {error}
+                            </div>
+                        )}
+
+                        {!loading && (
+                            <>
+                                {selectedGame && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setSelectedGame(null);
+                                            setActiveNumericID(null);
+                                        }}
+                                        className="mb-6 inline-flex items-center gap-2 text-[14px] text-[#a3a9b8] hover:text-[#eef0f5] transition-colors duration-150"
+                                    >
+                                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                                            <path d="M19 12H5m5-5-5 5 5 5" strokeLinecap="round" strokeLinejoin="round" />
+                                        </svg>
+                                        <span>Back to {resultsTitle}</span>
+                                    </button>
+                                )}
+
+                                {selectedGame ? (
+                                    <DealDetails
+                                        gameData={selectedGame}
+                                        stores={stores}
+                                        selectedGameID={activeNumericID}
+                                    />
+                                ) : (
+                                    <GameList games={games} onSelectGame={handleSelectGame} />
+                                )}
+
+                                {games.length === 0 && !selectedGame && !error && (
+                                    <div className="text-center py-16 bg-[#11141c] rounded-2xl border border-[#eef0f5]/[0.08]">
+                                        <p className="text-[16px] text-[#a3a9b8] mb-2">
+                                            {hasSearched ? 'No games or deals matched your filters' : 'Search a title to compare deals'}
+                                        </p>
+                                        <p className="text-[13px] text-[#7a8296]">
+                                            Adjust the price cap, Metacritic threshold, or search query.
+                                        </p>
+                                    </div>
+                                )}
+                            </>
+                        )}
+                    </div>
+                </div>
+            </main>
+
+            <Footer />
         </div>
-
-        {/* Steal of the Day 5-Deal Carousel Hero Banner */}
-        {topDeals.length > 0 && !selectedGame && activeDeal && (
-          <div className="mb-10 bg-gradient-to-r from-blue-950 via-gray-900 to-indigo-950 p-6 md:p-8 rounded-2xl border border-blue-500/40 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 group">
-            <div className="absolute -top-12 -left-12 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl"></div>
-
-            {/* Left Navigation Arrow */}
-            <button
-              onClick={handlePrevHero}
-              aria-label="Previous Deal"
-              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 bg-gray-900/80 hover:bg-blue-600 text-white p-3 rounded-full border border-gray-700 transition-all shadow-xl backdrop-blur-sm active:scale-95"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-
-            {/* Right Navigation Arrow */}
-            <button
-              onClick={handleNextHero}
-              aria-label="Next Deal"
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 bg-gray-900/80 hover:bg-blue-600 text-white p-3 rounded-full border border-gray-700 transition-all shadow-xl backdrop-blur-sm active:scale-95"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-
-            {/* Content Left */}
-            <div className="relative z-10 flex-1 px-8 md:px-6">
-              <div className="flex flex-wrap items-center gap-3 mb-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-full text-xs font-black uppercase tracking-wider">
-                  🔥 Steal of the Day — {Math.round(parseFloat(activeDeal.savings || 0))}% OFF
-                </span>
-                <span className="text-xs text-gray-400 font-semibold bg-gray-900/80 px-2.5 py-1 rounded-md border border-gray-700">
-                  Deal {heroIndex + 1} of {topDeals.length}
-                </span>
-              </div>
-
-              <h2 className="text-3xl font-black text-white mb-2 leading-tight transition-all duration-300">
-                {activeDeal.title || activeDeal.external}
-              </h2>
-              <p className="text-gray-400 text-sm mb-4">Unbeatable price discount available right now across verified storefronts!</p>
-              
-              <div className="flex items-center gap-4">
-                <span className="text-3xl font-black text-emerald-400">${activeDeal.salePrice || activeDeal.cheapest}</span>
-                {activeDeal.normalPrice && (
-                  <span className="text-gray-500 line-through text-lg font-medium">${activeDeal.normalPrice}</span>
-                )}
-                <button
-                  onClick={() => handleSelectGame(activeDeal.gameID)}
-                  className="ml-auto bg-blue-600 hover:bg-blue-500 text-white font-extrabold px-6 py-2.5 rounded-xl transition-all shadow-lg shadow-blue-900/30 active:scale-95 text-sm"
-                >
-                  View Deal Comparison
-                </button>
-              </div>
-
-              {/* Dots Indicator Bar */}
-              <div className="flex items-center gap-2 mt-6">
-                {topDeals.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setHeroIndex(i)}
-                    className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                      i === heroIndex ? 'w-8 bg-blue-500' : 'w-2.5 bg-gray-700 hover:bg-gray-500'
-                    }`}
-                    aria-label={`Go to deal ${i + 1}`}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* Thumbnail Right */}
-            <div className="relative z-10 w-full md:w-56 shrink-0 aspect-[16/9] md:aspect-square overflow-hidden rounded-xl border border-gray-700 shadow-xl bg-gray-900">
-              <img src={activeDeal.thumb} alt={activeDeal.title} className="w-full h-full object-cover transition-opacity duration-300" />
-            </div>
-          </div>
-        )}
-
-        <div className="flex flex-col lg:flex-row gap-8">
-          <div className="w-full lg:w-72">
-            <FilterSidebar 
-              filters={filters} 
-              setFilters={setFilters} 
-              onApply={handleApplyFilters} 
-            />
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-gray-200">
-                {selectedGame ? 'Deal Comparison' : resultsTitle}
-              </h2>
-              {!loading && !selectedGame && games.length > 0 && (
-                <span className="text-sm text-gray-500 bg-gray-800/50 px-3 py-1 rounded-full border border-gray-700">
-                  {games.length} results found
-                </span>
-              )}
-            </div>
-
-            {loading && (
-              <div className="flex flex-col items-center justify-center my-20">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500 mb-4"></div>
-                <p className="text-gray-400 animate-pulse">Hunting for the best deals...</p>
-              </div>
-            )}
-
-            {error && (
-              <div className="bg-red-900/50 border border-red-500 text-red-200 px-4 py-3 rounded my-6 text-center shadow-lg">
-                {error}
-              </div>
-            )}
-
-            {!loading && (
-              <>
-                {selectedGame && (
-                  <button
-                    onClick={() => {
-                      setSelectedGame(null);
-                      setActiveNumericID(null);
-                    }}
-                    className="mb-6 text-blue-400 hover:text-blue-300 flex items-center gap-2 transition-colors font-medium group"
-                  >
-                    <span className="transform group-hover:-translate-x-1 transition-transform">←</span>
-                    Back to {resultsTitle}
-                  </button>
-                )}
-
-                {selectedGame ? (
-                  <DealDetails 
-                    gameData={selectedGame} 
-                    stores={stores} 
-                    selectedGameID={activeNumericID}
-                  />
-                ) : (
-                  <GameList games={games} onSelectGame={handleSelectGame} />
-                )}
-
-                {games.length === 0 && !selectedGame && !error && (
-                  <div className="text-center my-20 bg-gray-800/50 p-10 rounded-2xl border border-dashed border-gray-700">
-                    <p className="text-2xl text-gray-500 italic mb-2">
-                      {hasSearched ? 'No games or deals found matching your criteria.' : 'Start searching to find amazing deals!'}
-                    </p>
-                    <p className="text-gray-600">Try adjusting your filters or search term.</p>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        </div>
-      </main>
-
-      <footer className="border-t border-gray-800 py-8 mt-auto text-center text-gray-500 text-sm">
-        <p>Data provided by CheapShark API & GameStatus</p>
-      </footer>
-    </div>
-  );
+    );
 }
 
 export default Home;

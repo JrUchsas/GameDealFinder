@@ -8,16 +8,21 @@ export default function Edit({ mustVerifyEmail, status }) {
     return (
         <AuthenticatedLayout
             header={
-                <h2 className="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
-                    Profile
-                </h2>
+                <div>
+                    <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-[#eef0f5]">
+                        Account settings
+                    </h1>
+                    <p className="mt-1 text-[14px] text-[#a3a9b8]">
+                        Manage your profile details, password, and account status
+                    </p>
+                </div>
             }
         >
-            <Head title="Profile" />
+            <Head title="Account settings" />
 
             <div className="py-12">
-                <div className="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
-                    <div className="bg-white p-4 shadow sm:rounded-lg sm:p-8 dark:bg-gray-800">
+                <div className="mx-auto max-w-4xl space-y-6 px-6">
+                    <div className="rounded-2xl border border-[#eef0f5]/[0.08] bg-[#11141c] p-6 sm:p-8">
                         <UpdateProfileInformationForm
                             mustVerifyEmail={mustVerifyEmail}
                             status={status}
@@ -25,11 +30,11 @@ export default function Edit({ mustVerifyEmail, status }) {
                         />
                     </div>
 
-                    <div className="bg-white p-4 shadow sm:rounded-lg sm:p-8 dark:bg-gray-800">
+                    <div className="rounded-2xl border border-[#eef0f5]/[0.08] bg-[#11141c] p-6 sm:p-8">
                         <UpdatePasswordForm className="max-w-xl" />
                     </div>
 
-                    <div className="bg-white p-4 shadow sm:rounded-lg sm:p-8 dark:bg-gray-800">
+                    <div className="rounded-2xl border border-[#eef0f5]/[0.08] bg-[#11141c] p-6 sm:p-8">
                         <DeleteUserForm className="max-w-xl" />
                     </div>
                 </div>
