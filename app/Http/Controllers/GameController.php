@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class GameController extends Controller
@@ -12,7 +13,16 @@ class GameController extends Controller
 
     private function httpClient()
     {
-        return Http::withUserAgent('GameDealFinderApp/1.0 (contact@gamedealfinder.org)')->withoutVerifying();
+        return Http::withUserAgent('GameDealFinderApp/1.0 (contact@gamedealfinder.org)')
+            ->connectTimeout(5)
+            ->timeout(10);
+    }
+
+    private function logProxyException(string $context, \Throwable $e)
+    {
+        // Redact any API key query parameter if present in exception messages.
+        $safeMessage = preg_replace('/([?&]key=)[^&\s]+/i', '$1[REDACTED]', $e->getMessage());
+        Log::warning($context, ['error' => $safeMessage]);
     }
 
     /**
@@ -40,7 +50,8 @@ class GameController extends Controller
             $response = $this->httpClient()->get(self::CHEAPSHARK_API . '/stores');
             return response()->json($response->json(), $response->status());
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Failed to fetch stores: ' . $e->getMessage()], 500);
+            $this->logProxyException('Failed to fetch stores', $e);
+            return response()->json(['error' => 'Failed to fetch stores'], 500);
         }
     }
 
@@ -49,31 +60,48 @@ class GameController extends Controller
      */
     public function searchGames(Request $request)
     {
-        $title = $request->query('title');
-        if (!$title) {
-            return response()->json(['error' => 'Title is required'], 400);
-        }
+        $validated = $request->validate([
+            'title' => 'required|string|max:200',
+        ]);
 
         try {
             $response = $this->httpClient()->get(self::CHEAPSHARK_API . '/games', [
-                'title' => $title
+                'title' => $validated['title'],
             ]);
             return response()->json($response->json(), $response->status());
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Failed to search games: ' . $e->getMessage()], 500);
+            $this->logProxyException('Failed to search games', $e);
+            return response()->json(['error' => 'Failed to search games'], 500);
         }
     }
 
     /**
-     * Proxy: Fetch deals from CheapShark with filters.
+     * Proxy: Fetch deals from CheapShark with validated allowlisted filters.
      */
     public function getDeals(Request $request)
     {
+        $validated = $request->validate([
+            'sortBy' => 'nullable|string|in:Deal Rating,Title,Savings,Price,Metacritic,Reviews,Release,Store,recent',
+            'upperPrice' => 'nullable|numeric|min:0|max:1000',
+            'lowerPrice' => 'nullable|numeric|min:0|max:1000',
+            'metacritic' => 'nullable|integer|min:0|max:100',
+            'onSale' => 'nullable|in:0,1,true,false',
+            'title' => 'nullable|string|max:200',
+            'storeID' => ['nullable', 'string', 'max:50', 'regex:/^[0-9,]+$/'],
+            'pageNumber' => 'nullable|integer|min:0|max:100',
+            'pageSize' => 'nullable|integer|min:1|max:60',
+            'desc' => 'nullable|in:0,1',
+            'exact' => 'nullable|in:0,1',
+        ]);
+
+        $params = array_filter($validated, fn ($value) => $value !== null && $value !== '');
+
         try {
-            $response = $this->httpClient()->get(self::CHEAPSHARK_API . '/deals', $request->query());
+            $response = $this->httpClient()->get(self::CHEAPSHARK_API . '/deals', $params);
             return response()->json($response->json(), $response->status());
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Failed to fetch deals: ' . $e->getMessage()], 500);
+            $this->logProxyException('Failed to fetch deals', $e);
+            return response()->json(['error' => 'Failed to fetch deals'], 500);
         }
     }
 
@@ -82,13 +110,18 @@ class GameController extends Controller
      */
     public function getGameDeals($id)
     {
+        if (!preg_match('/^[a-zA-Z0-9_-]{1,32}$/', (string) $id)) {
+            return response()->json(['error' => 'Invalid game identifier'], 400);
+        }
+
         try {
             $response = $this->httpClient()->get(self::CHEAPSHARK_API . '/games', [
-                'id' => $id
+                'id' => (string) $id,
             ]);
             return response()->json($response->json(), $response->status());
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Failed to fetch game deals: ' . $e->getMessage()], 500);
+            $this->logProxyException('Failed to fetch game deals', $e);
+            return response()->json(['error' => 'Failed to fetch game deals'], 500);
         }
     }
 
@@ -101,7 +134,8 @@ class GameController extends Controller
             $response = $this->httpClient()->get('https://www.gamerpower.com/api/giveaways');
             return response()->json($response->json(), $response->status());
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Failed to fetch freebies: ' . $e->getMessage()], 500);
+            $this->logProxyException('Failed to fetch freebies', $e);
+            return response()->json(['error' => 'Failed to fetch freebies'], 500);
         }
     }
 
@@ -110,16 +144,20 @@ class GameController extends Controller
      */
     public function getRawgDetails($title)
     {
+        $title = trim((string) $title);
+        if ($title === '' || mb_strlen($title) > 200) {
+            return response()->json(['error' => 'Invalid game title'], 400);
+        }
+
         try {
             $apiKey = config('services.rawg.key');
             if (!$apiKey || $apiKey === 'your_rawg_api_key') {
                 return response()->json(['error' => 'RAWG API configuration missing'], 500);
             }
 
-            // Search for the game to get the ID/slug
             $searchResponse = $this->httpClient()->get('https://api.rawg.io/api/games', [
                 'search' => $title,
-                'key' => $apiKey
+                'key' => $apiKey,
             ]);
 
             $results = $searchResponse->json()['results'] ?? [];
@@ -127,16 +165,19 @@ class GameController extends Controller
                 return response()->json(['error' => 'Game not found on RAWG'], 404);
             }
 
-            $gameId = $results[0]['id'];
+            $gameId = (int) ($results[0]['id'] ?? 0);
+            if ($gameId <= 0) {
+                return response()->json(['error' => 'Game not found on RAWG'], 404);
+            }
 
-            // Fetch details using the game ID
             $detailResponse = $this->httpClient()->get("https://api.rawg.io/api/games/{$gameId}", [
-                'key' => $apiKey
+                'key' => $apiKey,
             ]);
 
             return response()->json($detailResponse->json(), $detailResponse->status());
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Failed to fetch system requirements: ' . $e->getMessage()], 500);
+            $this->logProxyException('Failed to fetch system requirements', $e);
+            return response()->json(['error' => 'Failed to fetch system requirements'], 500);
         }
     }
 
@@ -145,24 +186,27 @@ class GameController extends Controller
      */
     public function getCrackStatus($title)
     {
+        $title = trim((string) $title);
+        if ($title === '' || mb_strlen($title) > 200) {
+            return response()->json(['error' => 'Invalid game title'], 400);
+        }
+
         try {
-            // Clean trademark symbols
             $cleanSearchTitle = preg_replace('/[™®©]/u', '', $title);
 
             $response = $this->httpClient()->get('https://crackwatcher.com/api/v1/games', [
-                'search' => $cleanSearchTitle
+                'search' => $cleanSearchTitle,
             ]);
 
             $data = $response->json()['data'] ?? [];
 
-            // Fallback: If 0 results returned, strip edition keywords (e.g. DIRECTORS CUT, GOTY, REMASTERED)
             if (empty($data)) {
                 $coreTitle = preg_replace('/\b(DIRECTORS?|CUT|GOTY|GAME OF THE YEAR|DELUXE|ULTIMATE|ENHANCED|REMASTERED|REMAKE|EDITION)\b/i', '', $cleanSearchTitle);
                 $coreTitle = trim(preg_replace('/\s+/', ' ', $coreTitle));
 
                 if (!empty($coreTitle) && $coreTitle !== $cleanSearchTitle) {
                     $response = $this->httpClient()->get('https://crackwatcher.com/api/v1/games', [
-                        'search' => $coreTitle
+                        'search' => $coreTitle,
                     ]);
                     $data = $response->json()['data'] ?? [];
                 }
@@ -180,7 +224,6 @@ class GameController extends Controller
                 $gTitle = strtolower($game['title'] ?? '');
                 $cleanG = preg_replace('/[^a-z0-9]/', '', $gTitle);
 
-                // Check if clean titles match or overlap
                 if ($cleanG === $cleanS || str_contains($cleanG, $cleanS) || str_contains($cleanS, $cleanG)) {
                     if (!empty($game['is_cracked'])) {
                         $crackedMatch = $game;
@@ -195,7 +238,8 @@ class GameController extends Controller
             $result = $crackedMatch ?? $partialMatch ?? $data[0];
             return response()->json($result);
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Failed to fetch crack status: ' . $e->getMessage()], 500);
+            $this->logProxyException('Failed to fetch crack status', $e);
+            return response()->json(['error' => 'Failed to fetch crack status'], 500);
         }
     }
 }

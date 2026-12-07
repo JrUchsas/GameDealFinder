@@ -31,19 +31,21 @@ Route::middleware('auth')->group(function () {
 
 // API Proxies
 Route::prefix('api')->group(function () {
-    Route::get('/stores', [GameController::class, 'getStores']);
-    Route::get('/games/search', [GameController::class, 'searchGames']);
-    Route::get('/deals', [GameController::class, 'getDeals']);
-    Route::get('/games/{id}', [GameController::class, 'getGameDeals']);
-    Route::get('/freebies', [GameController::class, 'getFreebies']);
-    Route::get('/games/details/{title}', [GameController::class, 'getRawgDetails']);
-    Route::get('/user/crack-status/{title}', [GameController::class, 'getCrackStatus']);
+    Route::middleware('throttle:60,1')->group(function () {
+        Route::get('/stores', [GameController::class, 'getStores']);
+        Route::get('/games/search', [GameController::class, 'searchGames']);
+        Route::get('/deals', [GameController::class, 'getDeals']);
+        Route::get('/games/{id}', [GameController::class, 'getGameDeals']);
+        Route::get('/freebies', [GameController::class, 'getFreebies']);
+        Route::get('/games/details/{title}', [GameController::class, 'getRawgDetails']);
+        Route::get('/user/crack-status/{title}', [GameController::class, 'getCrackStatus']);
 
-    // Public Comments & Reviews
-    Route::get('/comments/{gameTitle}', [CommentController::class, 'getComments']);
+        // Public Comments & Reviews
+        Route::get('/comments/{gameTitle}', [CommentController::class, 'getComments']);
+    });
 
     // Authenticated Wishlist, Preferences & Review Submissions
-    Route::middleware('auth')->group(function () {
+    Route::middleware(['auth', 'throttle:20,1'])->group(function () {
         Route::get('/user/saved-games', [WishlistController::class, 'getSavedGames']);
         Route::post('/user/saved-games', [WishlistController::class, 'saveGame']);
         Route::delete('/user/saved-games/{gameId}', [WishlistController::class, 'removeSavedGame']);

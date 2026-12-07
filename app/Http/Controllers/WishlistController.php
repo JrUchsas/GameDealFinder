@@ -22,18 +22,17 @@ class WishlistController extends Controller
      */
     public function saveGame(Request $request)
     {
-        $request->validate([
-            'title' => 'required|string',
-            'gameId' => 'required',
-            'thumb' => 'nullable|string',
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'gameId' => 'required|max:64',
+            'thumb' => 'nullable|url:http,https|max:500',
         ]);
 
         $userId = (string) auth()->id();
-        $gameId = (string) $request->input('gameId');
-        $title = (string) $request->input('title');
-        $thumb = (string) $request->input('thumb');
+        $gameId = (string) $validated['gameId'];
+        $title = trim((string) $validated['title']);
+        $thumb = (string) ($validated['thumb'] ?? '');
 
-        // Check if already saved by this user by ID or title
         $existing = SavedGame::where('user_id', $userId)
             ->where(function ($query) use ($gameId, $title) {
                 $query->where('game_id', $gameId)
@@ -60,9 +59,14 @@ class WishlistController extends Controller
      */
     public function removeSavedGame($gameId)
     {
+        $gameId = (string) $gameId;
+        if ($gameId === '' || mb_strlen($gameId) > 64) {
+            return response()->json(['error' => 'Invalid game identifier'], 400);
+        }
+
         $userId = (string) auth()->id();
         SavedGame::where('user_id', $userId)
-            ->where('game_id', (string) $gameId)
+            ->where('game_id', $gameId)
             ->delete();
 
         return response()->json(['message' => 'Game removed from saved list']);
@@ -85,17 +89,17 @@ class WishlistController extends Controller
      */
     public function updatePreferences(Request $request)
     {
-        $request->validate([
-            'language' => 'nullable|string',
-            'currency' => 'nullable|string',
+        $validated = $request->validate([
+            'language' => 'nullable|string|in:en,es',
+            'currency' => 'nullable|string|in:USD,EUR,GBP',
         ]);
 
         $user = auth()->user();
-        if ($request->has('language')) {
-            $user->language = $request->input('language');
+        if (array_key_exists('language', $validated) && $validated['language'] !== null) {
+            $user->language = $validated['language'];
         }
-        if ($request->has('currency')) {
-            $user->currency = $request->input('currency');
+        if (array_key_exists('currency', $validated) && $validated['currency'] !== null) {
+            $user->currency = $validated['currency'];
         }
         $user->save();
 
